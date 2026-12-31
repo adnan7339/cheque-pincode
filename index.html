@@ -1719,7 +1719,6 @@ td:nth-child(2){
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <button class="action-btn" id="refreshDataBtn" onclick="forceRefreshData()" title="Force reload from Google Sheets" style="padding:8px 14px;">🔄 Refresh</button>
-        <label class="action-btn" style="margin:0;padding:8px 14px;cursor:pointer;">📁 Load Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="loadExcelFile(this)" hidden></label>
         <div class="badge loading" id="statusBadge">
           <span class="spinner"></span><span>Loading</span>
         </div>
@@ -2519,7 +2518,7 @@ async function refreshData(background){
   }catch(e){
     console.warn(e);
     if(ready) setStatus('success','<span>✓ Saved copy</span>','Google Sheet not reachable, showing the last saved data');
-    else setStatus('error','<span>⚠ Failed</span>','Sheet not reachable. Set sharing to "Anyone with the link", or use "Load Excel".');
+    else setStatus('error','<span>⚠ Failed</span>','Sheet not reachable. Set sharing to "Anyone with the link".');
   }
 }
 let backgroundSyncTimer=null;
@@ -2533,15 +2532,6 @@ async function loadData(){
 async function forceRefreshData(){
   const b=$('refreshDataBtn');b.disabled=true;
   await refreshData(false);b.disabled=false;
-}
-async function loadExcelFile(input){
-  const f=input.files[0];if(!f) return;
-  try{
-    const wb=XLSX.read(await f.arrayBuffer());
-    const rows=checkRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}));
-    useRows(rows,f.name);await setCachedSheetData(rows);
-  }catch(e){alert('This file could not be read. Columns A to C must be cnic, grpno, sanction_no.');}
-  input.value='';
 }
 
 // =============================================
